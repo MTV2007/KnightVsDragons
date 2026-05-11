@@ -1,9 +1,11 @@
 import java.util.Random;
 import java.util.Scanner;
-
+import java.util. Arrays;
 public class Main {
+    static Random random = new Random();
+    static Scanner scanner = new Scanner(System.in);
     public static void main(String[] args) {
-        Random random = new Random();
+
 
         System.out.println("☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆");
         System.out.println("You stand valiantly in your armour before the three headed dragon Ghidorah. Shield and sword at the ready,");
@@ -134,89 +136,66 @@ public class Main {
 
         Scanner scanner = new Scanner(System.in);
 
+        Hero hero = new Hero();
+        System.out.println("Inventory: " + Inventory.heroInventory);
         System.out.print("What are your hit points?");
-        int hitpoints = scanner.nextInt();
+        int userinput = scanner.nextInt();
+        hero.setHitpoints(userinput);
+        //int hitpoints = scanner.nextInt();
         System.out.print("Damage points?");
-        int damage = scanner.nextInt();
-
-
-        int dragon1HP = 100;
-        int dragon1dmg = 20;
-        int dragon2HP = 100;
-        int dragon2dmg = 20;
-        int dragon3HP = 100;
-        int dragon3dmg = 20;
-
-
-
-        boolean heroWins = false;
-        while(true){
-            System.out.println("Hero has " + hitpoints + " HP and deals " + damage + " damage!");
+        int useinput = scanner.nextInt();
+        hero.setDamage(useinput);
+        //int damage = scanner.nextInt();
+        System.out.println("Sword or other?");
+        scanner.nextLine();
+        String usInput = scanner.nextLine();
+        hero.setWeapon(usInput);
+        if ("Rebellion".equalsIgnoreCase(hero.getWeapon().trim())) {
+            hero.setDamage(hero.getDamage() * 2);
+        }   System.out.println("Hero has " + hero.getHitpoints() + " HP and deals " + hero.getDamage() + " damage!");
             System.out.println();
+        Dragon[] dragons = new Dragon[3];
+        dragons[0] = new Dragon(100, 20, 10);
+        dragons[1] = new Dragon(100, 20, 10);
+        dragons[2] = new Dragon(200, 40, 40);
 
+        //int dragon1HP = 100;
+        //int dragon1dmg = 20;
+        //int dragon2HP = 100;
+        //int dragon2dmg = 20;
+        //int dragon3HP = 100;
+        //int dragon3dmg = 20;
+
+            while (hero.getHitpoints() > 0 && (dragons[0].getHitpoints() > 0 || dragons[1].getHitpoints() > 0 || dragons[2].getHitpoints() > 0)) {
+                heroAttacksDragon(dragons, hero.getDamage());
+
+                dragonsAttackHero(dragons, hero);
+
+                printDragonStatus(dragons);
+            }
+                gameEnd(hero.getHitpoints(), hero.getDamage(), dragons);
+
+
+
+    }
+
+    private static void printDragonStatus(Dragon[] dragons) {
             System.out.println("☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆");
-            System.out.println("Dragon 1 has " + dragon1HP + " HP and " + dragon1dmg + " damage.");
-            System.out.println("Dragon 2 has " + dragon2HP + " HP and " + dragon2dmg + " damage.");
-            System.out.println("Dragon 3 has " + dragon3HP + " HP and " + dragon3dmg + " damage.");
-            System.out.println();
+            System.out.println("Dragon stats");
 
-            if (hitpoints < 1) {
-                heroWins = false;
-                break;
+
+            for (int i = 0; i < dragons.length; i++) {
+                System.out.println("Dragon has " + (i + 1) + " " + dragons[i].getHitpoints() + " Hp and deals " + dragons[i].getDamage() + " damage!");
             }
+    }
 
-            if (dragon1HP < 1 && dragon2HP < 1 && dragon3HP < 1) {
-                heroWins = true;
-                break;
-            }
-
-            int dragonChoice = 0;
-            while(dragonChoice < 1 || dragonChoice > 3) {
-                System.out.println("Time to attack! Which head shall you strike (1, 2, 3)?");
-                dragonChoice = scanner.nextInt();
-            }
-
-
-            System.out.println("You struck dragon " + dragonChoice);
-            if (dragonChoice == 1) {
-                if(dragon1HP < 1) {
-                    System.out.println("This dragon is already incapacitated!");
-                } else {
-                    int heroHits = random.nextInt(damage);
-                    dragon1HP = dragon1HP - heroHits;
-                }
-            } else if(dragonChoice == 2) {
-                if(dragon2HP < 1) {
-                    System.out.println("This dragon is already incapacitated!");
-                } else {
-                    int heroHits = random.nextInt(damage);
-                    dragon2HP = dragon2HP - heroHits;
-                }
-            } else if(dragonChoice == 3) {
-                if(dragon3HP < 1) {
-                    System.out.println("This dragon is already incapacitated!");
-                } else {
-                    int heroHits = random.nextInt(damage);
-                    dragon3HP = dragon3HP - heroHits;
-                }
-            }
-
-            if(dragon1HP > 0) {
-                int dragHit = random.nextInt(dragon1dmg);
-                hitpoints = hitpoints - dragHit;
-            }
-
-            if(dragon2HP > 0) {
-                int dragHit = random.nextInt(dragon2dmg);
-                hitpoints = hitpoints - dragHit;
-            }
-
-            if(dragon3HP > 0) {
-                int dragHit = random.nextInt(dragon3dmg);
-                hitpoints = hitpoints - dragHit;
-            }
+    private static void gameEnd(int hitpoints, int damage, Dragon[] dragons) {
+        boolean heroWins = false;
+        if (hitpoints < 1) {
+            heroWins = false;
+        } else if (dragons[0].getHitpoints() < 1 && dragons[1].getHitpoints() < 1 && dragons[2].getHitpoints() < 1) {
+            heroWins = true;
         }
-
         System.out.println("☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆");
         System.out.println("After lots and lots of fighting...");
         if (heroWins == false) {
@@ -266,5 +245,52 @@ public class Main {
             System.out.println("The handsome Prince is ever grateful and gives you a bashful kiss on the cheek!");
             System.out.println("YOU WIN!");
         }
+    }
+
+    private static void heroAttacksDragon(Dragon[] dragons, int damage) {
+        int dragonChoice = 0;
+        while (dragonChoice < 1 || dragonChoice > 3) {
+            System.out.println("Time to attack! Which head shall you strike (1, 2, 3)?");
+            dragonChoice = scanner.nextInt();
+        }
+
+        dragonChoice--;
+
+
+        System.out.println("You struck dragon " + (dragonChoice + 1));
+        if (dragons[dragonChoice].getHitpoints() < 1) {
+            System.out.println("Dragon " + (dragonChoice + 1) + " is already incapacitated!");
+            Random rand = new Random();
+            int randomNumber = rand.nextInt(10) + 1;
+            System.out.println(randomNumber + " jewels found");
+           Inventory.heroInventory.add(randomNumber + " jewels");
+        } else {
+            int damagedealt = random.nextInt(damage);
+            dragons[dragonChoice].setHitpoints(dragons[dragonChoice].getHitpoints() - damagedealt);
+        }
+    }
+
+
+
+
+    private static void dragonsAttackHero(Dragon[] dragons, Hero hero) {
+        for (int i = 0; i < dragons.length; i++) {
+            if (dragons[i].getHitpoints() > 0) {
+                int critCheck = random.nextInt(100) + 1;
+                float damageMultiplier = 1.00F;
+                if(critCheck <= dragons[i].getCritChance()){
+                    //its a crit hit
+                    System.out.println("CRITICAL DAMAGE TAKEN!!");
+                    damageMultiplier += 0.50F;
+                }
+                int dragonHitsForDMG = random.nextInt(dragons[i].getDamage());
+                int damageWithMultiplier = (int)((float) dragonHitsForDMG * damageMultiplier);
+                System.out.println("Original damage: " + dragonHitsForDMG + " with multiplier: " + damageWithMultiplier);
+                int newhitpoints = hero.getHitpoints() - (int)((float) dragonHitsForDMG * damageMultiplier);
+                hero.setHitpoints(newhitpoints);
+            }
+        }
+        System.out.println("You have " + hero.getHitpoints() + " hp after being hit by the dragons!");
+        System.out.println("Inventory: " + Inventory.heroInventory);
     }
 }
